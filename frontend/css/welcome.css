@@ -6,7 +6,7 @@
   --ink: #26214a;
   --ink-soft: #5b5877;
   --brand: #3b2f8f;
-  --green: #22c55e;
+  --green: #00df59;
   --border: #d9d9e3;
   --radius: 12px;
   --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -85,12 +85,18 @@ body {
 }
 
 .btn-pupil {
+    background: var(--green);
   border-color: var(--green);
 }
 
+
 .btn-pupil:hover {
   border-color: var(--green);
-  background: #f0fdf4;
+  background: #d9fae6;
+}
+.btn-teacher:hover {
+  border-color: var(--brand);
+  background: #e3def6;
 }
 
 /* ---------- Welcome page ---------- */
@@ -147,5 +153,5 @@ body {
 }
 
 .symbol-1 { color: #1d8a8a; transform: rotate(-8deg); }
-.symbol-2 { color: var(--ink); transform: translateY(8px); }
+.symbol-2 { background: var(--green); transform: translateY(8px); }
 .symbol-3 { color: #b4651e; transform: rotate(8deg); }
