@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pupil sign in | Laminar</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../css/welcome.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="welcome.html">laminar</a>
+  </header>
+
+  <main class="auth">
+    <h1>Pupil sign in</h1>
+
+    <form class="auth-form">
+      <label for="name">Your name</label>
+      <input type="text" id="name" name="name" autocomplete="off" required>
+
+      <label for="pin">Your PIN</label>
+      <input type="password" id="pin" name="pin" inputmode="numeric" maxlength="4" autocomplete="off" required>
+
+      <button type="submit" class="btn btn-pupil">Sign in</button>
+    </form>
+
+    <p class="auth-links">New here? <a href="pupil-signup.html">Sign up</a></p>
+    <p class="auth-links"><a href="welcome.html">&larr; Back</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>A little practice. A world of possibility.</p>
+  </footer>
+</body>
+</html>
