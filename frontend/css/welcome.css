@@ -1,15 +1,16 @@
-/* Laminar base styles: tokens, reset, shared components */
+/* Laminar base styles: tokens, reset, shared components (dark navy theme) */
 
 :root {
-  --bg: #f4f4f6;
-  --surface: #ffffff;
-  --ink: #26214a;
-  --ink-soft: #5b5877;
-  --brand: #3b2f8f;
+  --bg: #05192d;
+  --surface: #0d2a45;
+  --ink: #ffffff;
+  --ink-soft: #b8c4d1;
+  --brand: #7933ff;
   --green: #00df59;
-  --border: #d9d9e3;
+  --border: #2a4560;
   --radius: 12px;
-  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: dark;
 }
 
 *,
@@ -40,7 +41,7 @@ body {
 }
 
 .logo {
-  color: var(--brand);
+  color: var(--green);
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -80,23 +81,29 @@ body {
 }
 
 .btn:focus-visible {
-  outline: 3px solid var(--brand);
+  outline: 3px solid var(--green);
   outline-offset: 2px;
 }
 
 .btn-pupil {
-    background: var(--green);
+  background: var(--green);
   border-color: var(--green);
+  color: var(--bg);
 }
-
 
 .btn-pupil:hover {
-  border-color: var(--green);
-  background: #d9fae6;
+  background: #33e57b;
+  border-color: #33e57b;
 }
-.btn-teacher:hover {
+
+.btn-teacher {
+  background: transparent;
   border-color: var(--brand);
-  background: #e3def6;
+}
+
+.btn-teacher:hover {
+  background: rgba(121, 51, 255, 0.2);
+  border-color: var(--brand);
 }
 
 /* ---------- Welcome page ---------- */
@@ -147,11 +154,71 @@ body {
   height: 56px;
   background: var(--surface);
   border-radius: var(--radius);
-  box-shadow: 0 4px 12px rgba(38, 33, 74, 0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   font-size: 1.5rem;
   font-weight: 600;
 }
 
-.symbol-1 { color: #1d8a8a; transform: rotate(-8deg); }
-.symbol-2 { background: var(--green); transform: translateY(8px); }
-.symbol-3 { color: #b4651e; transform: rotate(8deg); }
+.symbol-1 { color: var(--green); transform: rotate(-8deg); }
+.symbol-2 { background: var(--green); color: var(--bg); transform: translateY(8px); }
+.symbol-3 { color: #b794ff; transform: rotate(8deg); }
+
+/* ---------- Sign in / sign up pages ---------- */
+
+.auth {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.auth h1 {
+  margin: 0 0 24px;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  letter-spacing: -0.02em;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+  text-align: left;
+}
+
+.auth-form label {
+  font-weight: 600;
+}
+
+.auth-form input {
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.125rem;
+}
+
+.auth-form input:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+
+.auth-form .btn {
+  margin-top: 16px;
+}
+
+.auth-links {
+  margin: 16px 0 0;
+  color: var(--ink-soft);
+}
+
+.auth-links a {
+  color: var(--green);
+  font-weight: 600;
+}
