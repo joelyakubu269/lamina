@@ -46,3 +46,34 @@ Laminar serves pupils and teachers on a school LAN. Teachers see pupil results, 
 7. **Lead teachers use the same sign-in page as other teachers.** There is no separate lead teacher sign-in. After sign-in, the server returns the user's role, and the dashboard shows the "Invite teachers" section only to lead teachers.
 8. **Permissions are enforced on the server.** The server checks the user's role on every request to generate or view teacher codes. Hiding a button in the browser is a convenience, not security, because anyone can request a URL directly.
 
+## Out of scope for version 0.1
+
+- **Independent learners (pupils with no school).** Laminar runs on a school LAN (ADR-003), so a pupil at home has no server to connect to. Every pupil belongs to a class in a school. If independent learning is added later, it needs a hosted version, a way to recover lost PINs without a teacher, and a check on parental consent and child-data rules.
+  - **Decision:** Laminar stays a school-based product. Learning at home is not supported in version 0.x. If schools and families ask for it, a hosted version will be considered then, driven by demand and not built in advance.
+  - **Considered and not planned:** a home install with a "school of one" workspace, and moving a pupil's progress between school and home with exported files. Both put setup and sync work on families and children, and pupil-facing screens must never expose files, formats or synchronisation.
+
+- **Accent-insensitive name matching.** Names are compared strictly, so "Ola" and "Ọlá" are different names, and Unicode normalisation (NFC) is not applied. A teacher may create two accounts for one pupil if they type a name with and without accents, and the clash rule will not catch it. If this causes problems, revisit with accent folding and `golang.org/x/text/unicode/norm`.
+
+## Consequences
+
+### Advantages
+
+- No approval step, so onboarding is quick.
+- A pupil cannot become a teacher, because teacher codes are never given to pupils.
+- Because of school isolation, a fake school can only see its own empty data.
+
+### Disadvantages
+
+- Junk schools can accumulate in the database and may need cleaning up.
+- Pupils signing themselves up can produce typos, duplicate names and prank accounts. Teachers need a way to edit or remove pupils.
+- Pupils cannot learn independently. Every pupil must belong to a class in a registered school, and Laminar only runs on a school LAN (ADR-003). A child at home, a self-taught learner or a pupil whose school has not registered gets no access. This limits the audience and works against the original goal of helping students who struggle with the usual teaching. It is accepted for version 0.1 because the school LAN model is the only one that works offline, and because supporting independent learners needs a hosted service, PIN recovery without a teacher, and a review of parental consent and child-data rules.
+- A 4-digit PIN has only 10,000 possibilities, so it identifies a pupil within a class but is not strong security. Hashing slows down someone who steals the database file but cannot stop them guessing 10,000 PINs, so rate limiting is the main defence against guessing. Pupil-chosen PINs are also more guessable than random ones (birth years, repeated digits), which is why obvious PINs are rejected and teachers can reset them. This is acceptable because pupil records are low sensitivity. Teacher accounts use full passwords.
+- `golang.org/x/crypto/bcrypt` will be needed for hashing. It is a dependency outside the standard library and must be justified in ADR-001 (hand-written password hashing is a common security mistake).
+- The school isolation rule must be enforced and tested in every query. A single missing check could expose another school's data.
+
+### Open questions
+
+- Do codes expire, and can they be used once or many times?
+- How does a lead teacher cancel a code?
+- What happens if a lead teacher leaves the school?
+- How are forgotten PINs and passwords reset?
