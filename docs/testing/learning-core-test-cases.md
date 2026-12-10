@@ -10,6 +10,7 @@ Source rules: ADR-006 (learning rules) and ADR-007 (lesson flow). Every value ma
 | `pattern_min_distinct_questions` | 2 | ADR-006 |
 | `pass_ratio` | 0.8 (4 of 5) | ADR-007 |
 | `max_failed_checks` | 2 | ADR-007 |
+| `checks_after_targeted_help` | 1 | ADR-008 |
 
 ## Analyzer contract (draft, to be confirmed)
 
@@ -43,12 +44,12 @@ Output (JSON on standard output):
 
 ```json
 {
-  "pattern": { "found": true, "tag": "adds_tops_and_bottoms", "count": 3, "distinct_questions": 2 },
+  "patterns": [ { "tag": "adds_tops_and_bottoms", "count": 3, "distinct_questions": 2, "last_seen": "2026-12-05T09:10:00Z" } ],
   "accuracy_by_check": { "0": 0.4, "1": 0.6 }
 }
 ```
 
-If no pattern: `"pattern": { "found": false }`. Invalid input: the analyzer exits with a non-zero code and a JSON error message, and never prints a partial result.
+If no pattern: `"patterns": []`. Patterns are ranked by count (highest first), ties by most recent occurrence (ADR-008). Invalid input: the analyzer exits with a non-zero code and a JSON error message, and never prints a partial result.
 
 ## A. Pattern detection (analyzer)
 
@@ -62,7 +63,7 @@ If no pattern: `"pattern": { "found": false }`. Invalid input: the analyzer exit
 | A6 | Correct answers have no tag | ignored; never counted toward a pattern |
 | A7 | Wrong answer with `tag: null` (untagged distractor) | counts toward accuracy, not toward any pattern |
 | A8 | Pre-check answers plus check answers add up to 3 of one tag | pattern found (pre-check counts, ADR-007 decision 3) |
-| A9 | Two tags both reach the threshold | returns the tag with the highest count (**open question: tie-break**) |
+| A9 | Two tags both reach the threshold | both returned, ranked by count (highest first), ties by most recent occurrence (ADR-008) |
 | A10 | Empty attempts list | no pattern; accuracy empty |
 | A11 | Same tag, but answers repeated with identical `attempt_id` | duplicates counted once |
 | A12 | Unknown `stage` value, or missing `question_id` | error exit, no partial output |
@@ -76,7 +77,7 @@ If no pattern: `"pattern": { "found": false }`. Invalid input: the analyzer exit
 | B3 | Pre-check and checks reported separately | one accuracy per `check_no`, so before and after can be compared (ADR-007 decision 11) |
 | B4 | A check with 0 answered questions | not reported, no division by zero |
 
-## C. Lesson flow (rules the Go service applies using the analyzer's result)
+## C. Lesson flow (rules the Python engine applies; the Go service only stores data and shows the result, ADR-008)
 
 | # | Situation | Expected |
 |---|---|---|
@@ -89,7 +90,7 @@ If no pattern: `"pattern": { "found": false }`. Invalid input: the analyzer exit
 | C7 | Check 1 failed with pattern, adaptive delivered, check 2 passed | move on; no flag |
 | C8 | Check 1 failed with pattern, adaptive delivered, check 2 failed | flag teacher: type "pattern", with tag, explanation delivered and both check results |
 | C9 | Check 1 failed with no pattern, check 2 failed with no pattern | flag teacher: type "no clear pattern" |
-| C10 | Check 1 failed, no pattern; check 2 failed, and pattern now found | flag teacher: type "pattern", marked **targeted help not delivered** (**open question**, see ADR-007) |
+| C10 | Check 1 failed, no pattern; check 2 failed, and a pattern is now found | targeted explanation is delivered, then one more check (check 3). Passed: move on. Failed: flag teacher, type "pattern" (ADR-008) |
 | C11 | Pre-check failed, then check 1 failed | not flagged (flag needs 2 failed checks after the lesson) |
 | C12 | Pre-check failed only | the pre-check never counts toward `max_failed_checks` |
 | C13 | Pupil on retry | questions differ from every earlier check on that topic |
@@ -109,7 +110,7 @@ These aren't test cases, but the agent must follow them (see ADR-001, ADR-005, A
 
 ## Open questions to settle before the agent starts
 
-1. Tie-break when two tags reach the pattern threshold (A9).
-2. What to do when a pattern first appears after the second failed check (C10).
-3. What happens when the pool runs out of unseen questions (C14).
-4. Does the flow logic (C1 to C16) live in the Go service, with the analyzer only classifying, as ADR-006 says?
+1. When a pupil has two ranked patterns, how many targeted explanations are delivered before a flag, and in what order (see ADR-008)?
+2. What happens when the pool runs out of unseen questions (C14). Default: reuse the least recently seen questions.
+
+Resolved by ADR-008: tie-break order (A9), a pattern appearing after the 2nd failed check (C10), and where the flow logic lives (Python).

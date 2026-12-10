@@ -1,6 +1,6 @@
 # ADR-006: Learning Rules
 
-- **Status:** Accepted (provisional thresholds, to be validated in the first pilot)
+- **Status:** Accepted (provisional thresholds, to be validated in the first pilot). Decision 7 is partly superseded by ADR-008.
 - **Date:** 2026-12-05
 - **Revisit when:** the pilot shows the analyzer almost never flags anyone, flags too many pupils, or teachers say flags are wrong
 

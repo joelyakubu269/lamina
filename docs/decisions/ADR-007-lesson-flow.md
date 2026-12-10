@@ -1,6 +1,6 @@
 # ADR-007: Lesson Flow (Mastery Learning)
 
-- **Status:** Accepted, revised (provisional numbers, to be validated in the first pilot)
+- **Status:** Accepted, revised (provisional numbers, to be validated in the first pilot). Decisions 5 and 6 are partly superseded by ADR-008.
 - **Date:** 2026-12-05
 - **Revisit when:** pilot data shows pupils stuck in loops, passing by guessing, or flags arriving too early, too late or never
 
