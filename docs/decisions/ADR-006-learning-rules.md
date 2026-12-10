@@ -30,7 +30,7 @@ A wrong answer has several possible causes: a real misconception (the same wrong
 ## Decision
 
 1. **A misconception flag appears only when a clear pattern exists.** A pattern means the same misconception tag appears at least 3 times for a pupil, across at least 2 different questions. The threshold is provisional.
-2. **When there is no clear pattern, the app behaves normally.** The pupil follows the standard path (usual difficulty, advancing when they do well). Nothing is shown to the pupil or flagged to the teacher about missing patterns.
+2. **When there is no clear pattern, the app behaves normally.** The pupil follows the standard path (usual difficulty, advancing when they do well). Nothing is shown to the pupil, and the absence of a pattern is never flagged to the teacher by itself. A pupil who keeps failing with no pattern is flagged only through the repeated-failure rule in ADR-007 (after 2 failed checks on a topic).
 3. **There are two separate signals:**
    - **Misconception flag:** needs a pattern. Triggers targeted help for that pupil.
    - **Weak-topic signal:** low accuracy on a topic, with no pattern needed. The pupil stays on easier practice and does not advance, and the teacher can see the topic is weak.
