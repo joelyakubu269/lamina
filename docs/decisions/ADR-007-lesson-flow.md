@@ -60,3 +60,29 @@ Check
 10. **The teacher flag shows** the pupil, the topic, the misconception tag, which targeted explanation was delivered, and the check results, so the teacher can step in with context.
 11. **Pre-check and check results are kept for every pupil**, so improvement on a topic can be measured as the difference between the pre-check and the final check.
 
+## Consequences
+
+### Advantages
+
+- No pupil skips teaching by a lucky pre-check.
+- Teachers are flagged only after the app has tried a targeted approach, so flags are credible and arrive with context.
+- Pupils are never flagged before being taught.
+- Every pupil has a before and after result, which supports measuring whether Laminar helps pupils improve.
+
+### Disadvantages
+
+- Each topic needs a pre-check, a lesson, a targeted explanation per misconception, and a pool of question variants. This is a lot of content to write.
+- Flagging after only 2 failed checks may flag pupils who would have passed on a third attempt, and in a large class many flags may arrive at once. The number 2 is a guess and must be adjustable.
+- Pupils who already know a topic repeat the lesson, so lessons and checks must be short.
+- The pass mark (4 out of 5) is a guess and may be too strict or too lenient for Primary 6 pupils.
+- The flow depends on pattern detection working. If pupils' mistakes are mostly scattered (see the validation plan in ADR-006), most struggling pupils will take the "no pattern" path.
+
+### Open questions
+
+- Is 2 failed checks the right limit, and should the limit differ between pupils with a pattern and pupils without one? Both currently use the same setting.
+- If a pattern first appears only after the 2nd failed check, the pupil is flagged before any targeted explanation was delivered. Should the flag say so, or should the pupil get a targeted check first?
+- If the targeted explanation is delivered and the pupil fails again, does the pupil also step back to a prerequisite topic, or only wait for the teacher?
+- How many questions in the pre-check, and does it share a question pool with the checks?
+- What does the pupil see after the flag, while waiting for the teacher?
+- Can one pupil receive several different targeted explanations for different misconceptions on the same topic, and in what order?
+- How are spaced retrieval and revisiting old topics handled? Planned for a later version.
