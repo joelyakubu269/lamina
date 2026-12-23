@@ -11,12 +11,12 @@ This is not legal advice. When a licence is unclear, treat the item as all right
 | Original (written for Laminar) | Yes. The author agrees in writing to the content licence. |
 | Public domain / CC0 | Yes. |
 | CC BY | Yes, with credit to the author in the Source column. |
-| CC BY-SA | Only if Laminar's content licence is also CC BY-SA. |
+| CC BY-SA | Yes, with credit. Anything adapted from it stays CC BY-SA, which is Laminar's content licence. |
 | CC BY-NC | No. The project licence allows commercial use. |
 | CC BY-ND | No. Content must be adaptable. |
 | All rights reserved, or unclear | No. Read it for ideas and write your own version in your own words. |
 
-The content licence for lessons and questions is **not yet decided** (code is MIT, provisionally). Decide before outside contributors add content.
+The content licence for lessons and questions is **CC BY-SA** (code is MIT, provisionally). Every contributor's written agreement must name it. Check creativecommons.org for the current version number before writing the agreement.
 
 ## Status values
 
