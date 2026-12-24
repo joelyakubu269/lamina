@@ -1,9 +1,11 @@
 package learning
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"sort"
 	"time"
@@ -42,8 +44,18 @@ func LoadSettings(path string) (Settings, error) {
 		return Settings{}, fmt.Errorf("read settings: %w", err)
 	}
 
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+
 	var settings Settings
-	if err := json.Unmarshal(data, &settings); err != nil {
+	if err := decoder.Decode(&settings); err != nil {
+		return Settings{}, fmt.Errorf("decode settings: %w", err)
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); err != io.EOF {
+		if err == nil {
+			return Settings{}, errors.New("decode settings: multiple JSON values")
+		}
 		return Settings{}, fmt.Errorf("decode settings: %w", err)
 	}
 	if err := validateSettings(settings); err != nil {
@@ -62,16 +74,18 @@ func DetectPatterns(settings Settings, attempts []Attempt) ([]Pattern, error) {
 	}
 
 	type tagCounts struct {
-		pattern    Pattern
-		questions  map[string]struct{}
-		firstIndex int
+		pattern   Pattern
+		questions map[string]struct{}
 	}
 
 	byTag := make(map[string]*tagCounts)
 	ordered := make([]*tagCounts, 0)
 	seenAttemptIDs := make(map[string]struct{}, len(attempts))
 
-	for index, attempt := range attempts {
+	for _, attempt := range attempts {
+		if attempt.AttemptID == "" {
+			return make([]Pattern, 0), errors.New("attempt has no attempt ID")
+		}
 		if attempt.Stage != "pre_check" && attempt.Stage != "check" {
 			return make([]Pattern, 0), fmt.Errorf("attempt %q has unknown stage %q", attempt.AttemptID, attempt.Stage)
 		}
@@ -96,8 +110,7 @@ func DetectPatterns(settings Settings, attempts []Attempt) ([]Pattern, error) {
 					Tag:      tag,
 					LastSeen: attempt.At,
 				},
-				questions:  make(map[string]struct{}),
-				firstIndex: index,
+				questions: make(map[string]struct{}),
 			}
 			byTag[tag] = counts
 			ordered = append(ordered, counts)
@@ -122,7 +135,10 @@ func DetectPatterns(settings Settings, attempts []Attempt) ([]Pattern, error) {
 		if patterns[i].Count != patterns[j].Count {
 			return patterns[i].Count > patterns[j].Count
 		}
-		return patterns[i].LastSeen.After(patterns[j].LastSeen)
+		if !patterns[i].LastSeen.Equal(patterns[j].LastSeen) {
+			return patterns[i].LastSeen.After(patterns[j].LastSeen)
+		}
+		return patterns[i].Tag < patterns[j].Tag
 	})
 
 	return patterns, nil

@@ -397,6 +397,79 @@ func TestDistinctQuestionThresholdIsReadFromSettings(t *testing.T) {
 	}
 }
 
+func TestDetectPatternsRejectsEmptyAttemptID(t *testing.T) {
+	settings := Settings{
+		PatternMinRepeats:           2,
+		PatternMinDistinctQuestions: 2,
+	}
+	attempts := taggedAttempts(
+		attempt("", "q1", "check", 1, false, "same_tag", "2026-12-05T09:00:00Z"),
+		attempt("", "q2", "check", 1, false, "same_tag", "2026-12-05T09:01:00Z"),
+	)
+
+	got, err := DetectPatterns(settings, attempts)
+	if err == nil {
+		t.Fatal("DetectPatterns() error = nil, want an error for empty AttemptID")
+	}
+	if len(got) != 0 {
+		t.Fatalf("DetectPatterns() returned partial patterns on error: %#v", got)
+	}
+}
+
+func TestEqualCountAndLastSeenPatternsSortByTagName(t *testing.T) {
+	settings := Settings{
+		PatternMinRepeats:           3,
+		PatternMinDistinctQuestions: 2,
+	}
+	firstOrder := taggedAttempts(
+		attempt("z1", "q1", "check", 1, false, "zeta", "2026-12-05T09:00:00Z"),
+		attempt("a1", "q1", "check", 1, false, "alpha", "2026-12-05T09:00:00Z"),
+		attempt("z2", "q2", "check", 1, false, "zeta", "2026-12-05T09:01:00Z"),
+		attempt("a2", "q2", "check", 1, false, "alpha", "2026-12-05T09:01:00Z"),
+		attempt("z3", "q3", "check", 1, false, "zeta", "2026-12-05T09:02:00Z"),
+		attempt("a3", "q3", "check", 1, false, "alpha", "2026-12-05T09:02:00Z"),
+	)
+	secondOrder := taggedAttempts(
+		attempt("a3", "q3", "check", 1, false, "alpha", "2026-12-05T09:02:00Z"),
+		attempt("z3", "q3", "check", 1, false, "zeta", "2026-12-05T09:02:00Z"),
+		attempt("a2", "q2", "check", 1, false, "alpha", "2026-12-05T09:01:00Z"),
+		attempt("z2", "q2", "check", 1, false, "zeta", "2026-12-05T09:01:00Z"),
+		attempt("a1", "q1", "check", 1, false, "alpha", "2026-12-05T09:00:00Z"),
+		attempt("z1", "q1", "check", 1, false, "zeta", "2026-12-05T09:00:00Z"),
+	)
+	want := []Pattern{
+		wantPattern("alpha", 3, 3, "2026-12-05T09:02:00Z"),
+		wantPattern("zeta", 3, 3, "2026-12-05T09:02:00Z"),
+	}
+
+	for name, attempts := range map[string][]Attempt{
+		"first attempt order":  firstOrder,
+		"second attempt order": secondOrder,
+	} {
+		t.Run(name, func(t *testing.T) {
+			got, err := DetectPatterns(settings, attempts)
+			if err != nil {
+				t.Fatalf("DetectPatterns() error = %v", err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("DetectPatterns() = %#v, want %#v", got, want)
+			}
+		})
+	}
+}
+
+func TestLoadSettingsRejectsUnknownJSONKey(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	data := []byte(`{"pattern_min_repeats": 3, "pattern_min_distinct_questions": 2, "pattern_min_repeat": 3}`)
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := LoadSettings(path); err == nil {
+		t.Fatal("LoadSettings() error = nil, want an error for an unknown JSON key")
+	}
+}
+
 func taggedAttempts(attempts ...Attempt) []Attempt {
 	return attempts
 }
