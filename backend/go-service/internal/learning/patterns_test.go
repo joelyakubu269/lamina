@@ -349,6 +349,54 @@ func TestChangingPatternSettingsChangesResult(t *testing.T) {
 	}
 }
 
+func TestDistinctQuestionThresholdIsReadFromSettings(t *testing.T) {
+	tests := []struct {
+		name     string
+		settings Settings
+		attempts []Attempt
+		want     []Pattern
+	}{
+		{
+			name: "threshold of four excludes three distinct questions",
+			settings: Settings{
+				PatternMinRepeats:           3,
+				PatternMinDistinctQuestions: 4,
+			},
+			attempts: taggedAttempts(
+				attempt("a1", "q1", "check", 1, false, "same_tag", "2026-12-05T09:00:00Z"),
+				attempt("a2", "q2", "check", 1, false, "same_tag", "2026-12-05T09:01:00Z"),
+				attempt("a3", "q3", "check", 1, false, "same_tag", "2026-12-05T09:02:00Z"),
+			),
+			want: []Pattern{},
+		},
+		{
+			name: "threshold of one includes three repeats on one question",
+			settings: Settings{
+				PatternMinRepeats:           3,
+				PatternMinDistinctQuestions: 1,
+			},
+			attempts: taggedAttempts(
+				attempt("a1", "q1", "check", 1, false, "same_tag", "2026-12-05T09:00:00Z"),
+				attempt("a2", "q1", "check", 1, false, "same_tag", "2026-12-05T09:01:00Z"),
+				attempt("a3", "q1", "check", 1, false, "same_tag", "2026-12-05T09:02:00Z"),
+			),
+			want: []Pattern{wantPattern("same_tag", 3, 1, "2026-12-05T09:02:00Z")},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := DetectPatterns(tt.settings, tt.attempts)
+			if err != nil {
+				t.Fatalf("DetectPatterns() error = %v", err)
+			}
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("DetectPatterns() = %#v, want %#v", got, tt.want)
+			}
+		})
+	}
+}
+
 func taggedAttempts(attempts ...Attempt) []Attempt {
 	return attempts
 }
