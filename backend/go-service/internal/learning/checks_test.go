@@ -95,11 +95,13 @@ func TestEvaluateChecksPassCases(t *testing.T) {
 	}{
 		{name: "four of five passes", caseID: "C3", ratio: 0.8, attempts: fiveAnswers("c3", "check", 1, 4), want: true},
 		{name: "three of five does not pass", caseID: "C4", ratio: 0.8, attempts: fiveAnswers("c4", "check", 1, 3), want: false},
-		{name: "failed pre-check is never passed", caseID: "C12", ratio: 0.2, attempts: fiveAnswers("c12", "pre_check", 0, 4), want: false},
+		{name: "pre-check with a high score is still never marked passed", caseID: "C12", ratio: 0.2, attempts: fiveAnswers("c12", "pre_check", 0, 4), want: false},
 		{name: "exact 4 of 5 boundary passes at 0.8", caseID: "boundary-4-of-5", ratio: 0.8, attempts: fiveAnswers("bd5", "check", 1, 4), want: true},
 		{name: "exact 7 of 10 boundary passes at 0.7", caseID: "boundary-7-of-10", ratio: 0.7, attempts: append(fiveAnswers("bd10a", "check", 1, 5), fiveAnswers("bd10b", "check", 1, 2)...), want: true},
 		{name: "3 of 5 is below 0.8", caseID: "boundary-3-of-5", ratio: 0.8, attempts: fiveAnswers("bd35", "check", 1, 3), want: false},
 		{name: "a different pass ratio changes the result", caseID: "pass-ratio-setting", ratio: 0.6, attempts: fiveAnswers("ratio", "check", 1, 3), want: true},
+		{name: "ratio 1 accepts five of five", caseID: "pass-ratio-one-all-correct", ratio: 1, attempts: fiveAnswers("ratio1a", "check", 1, 5), want: true},
+		{name: "ratio 1 rejects four of five", caseID: "pass-ratio-one-not-all-correct", ratio: 1, attempts: fiveAnswers("ratio1b", "check", 1, 4), want: false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.caseID+"/"+tt.name, func(t *testing.T) {
@@ -205,6 +207,37 @@ func TestLoadSettingsPassRatioCompatibility(t *testing.T) {
 			}
 			if got != tt.want {
 				t.Errorf("LoadSettings() = %#v, want %#v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestEvaluateChecksInvalidAttemptReturnsNoPartialResults(t *testing.T) {
+	tests := []struct {
+		name    string
+		caseID  string
+		invalid Attempt
+	}{
+		{
+			name:    "unknown stage after valid check attempts",
+			caseID:  "partial-output-unknown-stage",
+			invalid: checkAttempt("bad-stage", "bad-q", "unknown", 1, true),
+		},
+		{
+			name:    "check number zero after valid check attempts",
+			caseID:  "partial-output-check-zero",
+			invalid: checkAttempt("bad-check-no", "bad-q", "check", 0, true),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.caseID+"/"+tt.name, func(t *testing.T) {
+			attempts := append(fiveAnswers("partial", "check", 1, 4), tt.invalid)
+			got, err := EvaluateChecks(Settings{PassRatio: 0.8}, attempts)
+			if err == nil {
+				t.Fatal("EvaluateChecks() error = nil, want invalid attempt error")
+			}
+			if got == nil || len(got) != 0 {
+				t.Fatalf("EvaluateChecks() returned %#v on error, want empty non-nil slice", got)
 			}
 		})
 	}
