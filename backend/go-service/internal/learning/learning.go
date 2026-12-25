@@ -25,8 +25,9 @@ type Attempt struct {
 
 // Settings contains the thresholds used to identify a pattern.
 type Settings struct {
-	PatternMinRepeats           int `json:"pattern_min_repeats"`
-	PatternMinDistinctQuestions int `json:"pattern_min_distinct_questions"`
+	PatternMinRepeats           int     `json:"pattern_min_repeats"`
+	PatternMinDistinctQuestions int     `json:"pattern_min_distinct_questions"`
+	PassRatio                   float64 `json:"pass_ratio"`
 }
 
 // Pattern summarizes one misconception tag that meets both thresholds.
@@ -83,14 +84,8 @@ func DetectPatterns(settings Settings, attempts []Attempt) ([]Pattern, error) {
 	seenAttemptIDs := make(map[string]struct{}, len(attempts))
 
 	for _, attempt := range attempts {
-		if attempt.AttemptID == "" {
-			return make([]Pattern, 0), errors.New("attempt has no attempt ID")
-		}
-		if attempt.Stage != "pre_check" && attempt.Stage != "check" {
-			return make([]Pattern, 0), fmt.Errorf("attempt %q has unknown stage %q", attempt.AttemptID, attempt.Stage)
-		}
-		if attempt.QuestionID == "" {
-			return make([]Pattern, 0), fmt.Errorf("attempt %q has no question ID", attempt.AttemptID)
+		if err := validateAttempt(attempt); err != nil {
+			return make([]Pattern, 0), err
 		}
 
 		if _, duplicate := seenAttemptIDs[attempt.AttemptID]; duplicate {
@@ -150,6 +145,19 @@ func validateSettings(settings Settings) error {
 	}
 	if settings.PatternMinDistinctQuestions < 1 {
 		return errors.New("pattern_min_distinct_questions must be at least 1")
+	}
+	return nil
+}
+
+func validateAttempt(attempt Attempt) error {
+	if attempt.AttemptID == "" {
+		return errors.New("attempt has no attempt ID")
+	}
+	if attempt.Stage != "pre_check" && attempt.Stage != "check" {
+		return fmt.Errorf("attempt %q has unknown stage %q", attempt.AttemptID, attempt.Stage)
+	}
+	if attempt.QuestionID == "" {
+		return fmt.Errorf("attempt %q has no question ID", attempt.AttemptID)
 	}
 	return nil
 }
