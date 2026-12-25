@@ -28,6 +28,10 @@ type Settings struct {
 	PatternMinRepeats           int     `json:"pattern_min_repeats"`
 	PatternMinDistinctQuestions int     `json:"pattern_min_distinct_questions"`
 	PassRatio                   float64 `json:"pass_ratio"`
+	QuestionsPerPreCheck        int     `json:"questions_per_pre_check"`
+	QuestionsPerCheck           int     `json:"questions_per_check"`
+	MaxFailedChecks             int     `json:"max_failed_checks"`
+	ChecksAfterTargetedHelp     int     `json:"checks_after_targeted_help"`
 }
 
 // Pattern summarizes one misconception tag that meets both thresholds.
